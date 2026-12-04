@@ -1,0 +1,3 @@
+{"timestamp":"00:00:01.517","source":"Server","level":"WARN","message":"⚠ Slow filesystem detected. The benchmark took 265ms. If /mnt/disk2/Internal-AI-Team-Agent/web/.next/dev is a network drive, consider moving it to a local folder.\nSee more: https://nextjs.org/docs/app/guides/local-development"}
+{"timestamp":"00:00:01.826","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:07.817","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}

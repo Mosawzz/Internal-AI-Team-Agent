@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/ai/ask/route": "app/api/ai/ask/route.js",
+  "/api/ai/extract/route": "app/api/ai/extract/route.js",
+  "/api/bootstrap/route": "app/api/bootstrap/route.js",
+  "/api/health/route": "app/api/health/route.js",
+  "/api/tasks/[id]/handoff-draft/route": "app/api/tasks/[id]/handoff-draft/route.js",
+  "/api/tasks/[id]/handoffs/route": "app/api/tasks/[id]/handoffs/route.js",
+  "/api/tasks/[id]/route": "app/api/tasks/[id]/route.js",
+  "/api/tasks/[id]/updates/route": "app/api/tasks/[id]/updates/route.js",
+  "/api/tasks/route": "app/api/tasks/route.js",
+  "/icon.svg/route": "app/icon.svg/route.js",
+  "/page": "app/page.js"
+}

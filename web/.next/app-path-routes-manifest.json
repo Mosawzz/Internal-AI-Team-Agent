@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/ai/ask/route": "/api/ai/ask",
+  "/api/ai/extract/route": "/api/ai/extract",
+  "/api/bootstrap/route": "/api/bootstrap",
+  "/api/health/route": "/api/health",
+  "/api/tasks/[id]/handoff-draft/route": "/api/tasks/[id]/handoff-draft",
+  "/api/tasks/[id]/handoffs/route": "/api/tasks/[id]/handoffs",
+  "/api/tasks/[id]/route": "/api/tasks/[id]",
+  "/api/tasks/[id]/updates/route": "/api/tasks/[id]/updates",
+  "/api/tasks/route": "/api/tasks",
+  "/icon.svg/route": "/icon.svg",
+  "/page": "/"
+}

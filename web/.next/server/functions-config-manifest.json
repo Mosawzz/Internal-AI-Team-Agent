@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/ai/ask": {
+      "maxDuration": 60
+    },
+    "/api/ai/extract": {
+      "maxDuration": 60
+    }
+  }
+}
