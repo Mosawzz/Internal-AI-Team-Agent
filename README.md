@@ -1,21 +1,24 @@
 # Internal AI Team Agent
 
-An internal project-management assistant for tracking sprint work, assigning tasks, recording team updates, answering questions grounded in project records, and preparing traceable handoffs. The project has two application surfaces: a Python application built with Streamlit and a public web application built with Next.js and deployed on Vercel. The Python application uses SQLAlchemy and SQLite by default, LangChain with Groq for AI workflows, and Pydantic for structured data. The hosted web application uses Supabase Postgres and Groq.
+An internal project-management assistant for tracking sprint work, assigning tasks, recording team updates, answering questions grounded in project records, and preparing traceable handoffs.
 
-## 1. Project Overview
+The repository contains two application implementations within the same project and main branch:
 
-The project is designed for internal project managers and team members who need a shared view of sprint progress and task history.
+- **Local Python Application:** Built with Streamlit, SQLAlchemy, SQLite, LangChain, Groq, and Pydantic.
+- **Hosted Web Application:** Built with Next.js, Supabase Postgres, and Groq, and deployed on Vercel.
 
-The current application supports:
+Both applications provide project-management capabilities through separate interfaces and application implementations.
 
-- Viewing the active sprint goal, date range, task counts, and blocked tasks.
+The current system supports:
+
+- Viewing sprint goals, date ranges, task counts, and blocked tasks.
 - Creating, editing, filtering, assigning, and archiving tasks.
-- Recording typed task updates and reviewing a task's update history.
-- Using an LLM to extract completed work, remaining work, blockers, and a next step from free-text progress notes.
-- Generating a handoff draft from recorded task history, reviewing/editing it, and saving the approved handoff with source-update references.
-- Providing a separate read-only LangChain agent implementation with tools for listing tasks, reading task history, searching updates, and retrieving a sprint summary.
+- Recording typed task updates and reviewing task update history.
+- Extracting structured progress information from free-text descriptions using an LLM.
+- Generating, reviewing, editing, and saving traceable handoff drafts.
+- Asking questions about project records through AI-powered agents.
 
-The Python application runs locally with Streamlit and uses SQLite by default. Groq credentials and a model identifier are required for its AI workflows. The hosted web application is described separately in Section 2.3.
+The two applications share the same overall project purpose but have separate application configurations and database integrations.
 
 ## 2. Architecture and Technology Stack
 
@@ -25,8 +28,8 @@ The Python application runs locally with Streamlit and uses SQLite by default. G
 |---|---|---|
 | Language | Python | Application logic, data models, AI workflows, and tests. |
 | Local Python user interface | Streamlit | Browser-based project overview and task/update screens. |
-| Hosted web application frontend | Next.js | Frontend framework for the public web application. |
-| Hosted web application deployment | Vercel | Hosting and deployment platform for the public web application: <https://internal-ai-team-agent.vercel.app/>. |
+| Hosted web application frontend | Next.js | Frontend framework for the hosted web application. |
+| Hosted web application deployment | Vercel | Hosting and deployment platform for the public web application. |
 | Hosted web application database | Supabase Postgres | Managed PostgreSQL database for the hosted web application. |
 | Hosted web application AI provider | Groq | AI provider used by the hosted web application. |
 | Data access / ORM | SQLAlchemy 2.x | Defines relational models, creates database sessions, and performs queries and writes. |
@@ -45,7 +48,7 @@ The Python application runs locally with Streamlit and uses SQLite by default. G
 
 **Files:** `app/main.py`, `app/ui/overview.py`, `app/ui/tasks_updates.py`
 
-- **Streamlit** builds the application interface and handles navigation, forms, filters, status metrics, task details, and feedback messages.
+- **Streamlit** builds the local application interface and handles navigation, forms, filters, status metrics, task details, and feedback messages.
 - `app/main.py` sets the page title, icon, and wide layout; initializes the database tables; and exposes two navigation pages:
   - `Project Overview`
   - `Tasks & Updates`
@@ -76,7 +79,8 @@ Update entry types are `progress`, `decision`, `blocker`, and `note`.
 **Files:** `app/db/database.py`, `app/db/models.py`, `app/db/seed.py`
 
 - **SQLAlchemy** provides the ORM, engine, session factory, declarative model definitions, relationships, and table creation.
-- **SQLite** is the configured default database. The default URL in the code is `sqlite:///./internal_team_agent.db`.
+- **SQLite** is the configured default database for the local Python application.
+- The default URL in the code is `sqlite:///./internal_team_agent.db`.
 - SQLite connections are configured with `check_same_thread=False`, and a SQLAlchemy connection event enables SQLite foreign-key enforcement.
 - `init_db()` creates tables from the SQLAlchemy metadata. It is called when the Streamlit application starts.
 - `seed.py` inserts sample users, a project, a sprint, tasks, and updates. It checks whether a project already exists and skips seeding if it finds one.
@@ -130,7 +134,7 @@ Generating a draft is read-only: it does not change task status or assignment. T
 
 **Files:** `app/agent/agent.py`, `app/agent/prompts.py`, `app/agent/tools.py`
 
-This is a separate agent implementation in the codebase.
+This is a separate agent implementation in the local Python application codebase.
 
 - **LangChain** provides `create_agent` and the `@tool` decorator.
 - **`ChatGroq`** supplies the language model configured by `GROQ_MODEL` and `GROQ_API_KEY`.
@@ -143,7 +147,7 @@ This is a separate agent implementation in the codebase.
 - `app/agent/prompts.py` instructs the agent to retrieve project data through its tools, avoid inventing facts, cite task/update IDs where possible, and never modify project data or execute SQL directly.
 - `ask_agent()` invokes the agent and returns its last non-empty AI message.
 
-**Current boundary:** these tools are read-only. The agent implementation exists and is tested, but the current Streamlit navigation does not expose a chat page for it.
+**Current boundary:** These Python agent tools are read-only. The agent implementation exists and is tested, but the current Streamlit navigation does not expose a chat page for it. The hosted web application provides a separate Ask the Agent interface.
 
 #### G. Error handling and validation
 
@@ -167,22 +171,40 @@ These are used by services and AI modules to distinguish invalid input, missing 
 - Agent and progress-extraction tests mock the model/agent components; they do not need to make real Groq requests.
 - The suite covers service reads/writes, validation, task archiving rules, AI extraction and retry behavior, handoff generation and traceability, agent initialization, and tool result formats.
 
-### 2.3 Local application and hosted web application
+### 2.3 Local Application and Hosted Web Application
 
-The project is available as a local Python application and a public hosted web application. They provide related project-management capabilities through separate interfaces and deployments.
+Both applications are part of the same repository and are maintained in the `main` branch. They are separate application implementations, not separate Git branches.
 
 | Application | Interface and capabilities | Technology stack |
 |---|---|---|
-| Local application | Project Overview, Tasks & Updates, progress extraction, and handoff workflow | Python, Streamlit, SQLAlchemy, SQLite, Pydantic, LangChain, Groq |
-| Hosted web application | Overview, Tasks & updates, and Ask the agent | Next.js, Vercel, Supabase Postgres, Groq |
+| Local Python Application | Project Overview, Tasks & Updates, AI progress extraction, and handoff workflow. | Python, Streamlit, SQLAlchemy, SQLite, Pydantic, LangChain, Groq |
+| Hosted Web Application | Overview, Tasks & Updates, and Ask the Agent. | Next.js, Vercel, Supabase Postgres, Groq |
 
-**Hosted web application:** <https://internal-ai-team-agent.vercel.app/>
+**Hosted Web Application:** [https://internal-ai-team-agent.vercel.app/](https://internal-ai-team-agent.vercel.app/)
 
-The local Streamlit application exposes **Project Overview** and **Tasks & Updates**. Its Python agent module (`app/agent/`) provides a separate read-only question-answering workflow with tools for listing tasks, reading task history, searching updates, and retrieving a sprint summary. The hosted web application provides an **Ask the agent** interface.
+#### Application Architecture
 
-### 2.4 Data and request flow
+**Local Python Application**
 
-A typical AI-assisted progress update follows this path:
+- Runs locally using Streamlit.
+- Uses SQLAlchemy for database operations.
+- Uses SQLite as its default database.
+- Uses Groq through LangChain for AI-powered progress extraction and agent workflows.
+- Provides task management, update history, and handoff generation.
+
+**Hosted Web Application**
+
+- Uses Next.js for the frontend.
+- Is deployed on Vercel.
+- Uses Supabase Postgres for persistent data storage.
+- Uses Groq for AI-powered functionality.
+- Provides a dedicated Ask the Agent interface.
+
+Although both applications support related workflows, they have separate interfaces and backend implementations.
+
+### 2.4 Data and Request Flow
+
+A typical AI-assisted progress update in the local Python application follows this path:
 
 1. A team member selects a task in the Streamlit **Tasks & Updates** screen.
 2. The user enters a free-text progress description.
@@ -252,11 +274,11 @@ Internal-AI-Team-Agent-main/
 
 ### 4.1 Prerequisites
 
-- Python **3.10 or later** is required by the source syntax (for example, built-in generic types and `X | None` annotations). 
+- Python **3.10 or later** is required by the source syntax (for example, built-in generic types and `X | None` annotations).
 - `pip`
-- A Groq API key and a model identifier for the AI progress-extraction and agent workflows.
+- A Groq API key and a model identifier for the local AI progress-extraction and agent workflows.
 
-### 4.2 Create and activate a virtual environment
+### 4.2 Create and Activate a Virtual Environment
 
 From the repository root:
 
@@ -274,7 +296,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 4.3 Install dependencies
+### 4.3 Install Dependencies
 
 ```bash
 python -m pip install --upgrade pip
@@ -293,9 +315,9 @@ langchain>=0.3
 langchain-groq>=0.2
 ```
 
-### 4.4 Configure environment variables
+### 4.4 Configure Environment Variables
 
-The application loads `.env` through `python-dotenv`. Create a file named `.env` in the repository root:
+The local application loads `.env` through `python-dotenv`. Create a file named `.env` in the repository root:
 
 ```dotenv
 DATABASE_URL=sqlite:///./internal_team_agent.db
@@ -306,14 +328,14 @@ GROQ_MODEL=your_groq_model_identifier
 | Variable | Purpose | Required? |
 |---|---|---|
 | `DATABASE_URL` | SQLAlchemy database connection URL. The code defaults to the local SQLite URL shown above if it is absent. | Optional when using the default SQLite database. |
-| `GROQ_API_KEY` | Credential passed to `ChatGroq`. | Required for Groq-backed AI workflows. |
-| `GROQ_MODEL` | Model identifier passed to `ChatGroq`. | Required for Groq-backed AI workflows. |
+| `GROQ_API_KEY` | Credential passed to `ChatGroq`. | Required for Groq-backed local AI workflows. |
+| `GROQ_MODEL` | Model identifier passed to `ChatGroq`. | Required for Groq-backed local AI workflows. |
 
 **Security:** Never commit `.env` or expose API keys in source control. Keep credentials in environment variables and rotate any key that may have been exposed.
 
 Use the variable names shown above when configuring the local application.
 
-### 4.5 Initialize and seed the database
+### 4.5 Initialize and Seed the Database
 
 The Streamlit entry point calls `init_db()` automatically when the application starts. The seed script, however, expects the database tables to exist before it queries for an existing project. For a fresh local database, initialize the schema first:
 
@@ -331,29 +353,35 @@ The seed script skips insertion if it finds an existing project. It does not res
 
 ## 5. Run and Use the Application
 
-### 5.1 Open the hosted web application
+### 5.1 Open the Hosted Web Application
 
 The public web application is available at:
 
-<https://internal-ai-team-agent.vercel.app/>
+[https://internal-ai-team-agent.vercel.app/](https://internal-ai-team-agent.vercel.app/)
 
-The hosted interface is a Next.js application with **Overview**, **Tasks & updates**, and **Ask the agent** sections. Availability and behavior depend on the live deployment and network access.
+The hosted application provides:
 
-### 5.2 Start the local Streamlit application
+- **Overview:** Displays project and sprint information.
+- **Tasks & Updates:** Supports project task management and progress tracking.
+- **Ask the Agent:** Provides an AI-powered interface for interacting with project information.
 
-From the repository root, with the virtual environment activated:
+The hosted application is part of the same project repository but is deployed separately through Vercel.
+
+### 5.2 Start the Local Streamlit Application
+
+From the repository root, with the Python virtual environment activated:
 
 ```bash
 python -m streamlit run app/main.py
 ```
 
-Streamlit prints the local application URL in the terminal and opens the app in a browser when possible.
+Streamlit prints the local application URL in the terminal and opens the application in a browser when possible.
 
-### 5.3 Agent module usage
+### 5.3 Agent Module Usage
 
 The repository defines `ask_agent(question)` in `app/agent/agent.py`. It creates a Groq-backed LangChain agent and invokes its four read-only project-data tools. It requires valid `GROQ_API_KEY` and `GROQ_MODEL` values.
 
-The Streamlit application exposes only Project Overview and Tasks & Updates; the Python agent is not connected to a Streamlit chat interface. The hosted web application provides a separate Ask the agent interface. The Python application does not define a command-line interface or HTTP API endpoint for the agent.
+The Streamlit application exposes only Project Overview and Tasks & Updates; the Python agent is not connected to a Streamlit chat interface. The hosted web application provides a separate Ask the Agent interface. The Python application does not define a command-line interface or HTTP API endpoint for the agent.
 
 ## 6. Testing
 
@@ -381,4 +409,3 @@ The tests cover:
 - Tool success/error response structure and tool-level input limits.
 
 The test fixture uses an in-memory SQLite database. AI and agent tests use mocks, so the test suite is designed not to require live Groq inference.
- 
